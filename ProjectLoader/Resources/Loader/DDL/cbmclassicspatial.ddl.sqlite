@@ -189,6 +189,7 @@ CREATE TABLE vol_to_bio_factor_association (
 CREATE TABLE growth_curve (
   id           INTEGER NOT NULL, 
   description varchar(255) NOT NULL, 
+  historic bool DEFAULT FALSE,
   PRIMARY KEY (id));
 CREATE TABLE growth_curve_component (
   id               INTEGER NOT NULL, 

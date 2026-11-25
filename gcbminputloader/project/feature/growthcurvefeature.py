@@ -21,6 +21,7 @@ class GrowthCurveFeature(Feature):
         self._classifier_mapping = classifier_mapping
         self._worksheet = worksheet
         self._header = header if header is not None else True
+        self._config_section = "growth_curves"
 
     def create(self, output_connection_string: str):
         logging.info("Loading growth curves...")
@@ -55,7 +56,7 @@ class GrowthCurveFeature(Feature):
 
     def save(self, config: Configuration):
         logging.info("  growth curves")
-        config["growth_curves"] = {
+        config[self._config_section] = {
             "path": config.resolve_working_relative(self._path),
             "interval": self._interval,
             "aidb_species_col": self._aidb_species_col,
@@ -65,10 +66,10 @@ class GrowthCurveFeature(Feature):
         }
         
         if not self._header:
-            config["growth_curves"]["header"] = False
+            config[self._config_section]["header"] = False
             
         if self._worksheet is not None:
-            config["growth_curves"]["worksheet"] = self._worksheet
+            config[self._config_section]["worksheet"] = self._worksheet
 
     def _load_classifier_values(self, conn: Connection, gc_data: DataFrame):
         logging.info("  classifier values")
@@ -99,7 +100,7 @@ class GrowthCurveFeature(Feature):
                 """
             ), [{"classifier_id": classifier_ids[classifier_name], "value": str(value)}
                 for value in chain(classifier_values, ["?"])])
-        
+    
     def _get_gc_name(self, gc_data_row: Series) -> str:
         classifier_values = [
             gc_data_row.iloc[col]
@@ -110,7 +111,9 @@ class GrowthCurveFeature(Feature):
         
         return ",".join((str(v) for v in classifier_values))
 
-    def _load_growth_curves(self, conn: Connection, gc_data: DataFrame) -> dict[str, int]:
+    def _load_growth_curves(
+        self, conn: Connection, gc_data: DataFrame, historic: bool = False
+    ) -> dict[str, int]:
         logging.info("  growth curves")
         gc_id_lookup = {}
         classifier_value_lookup = self._get_classifier_value_lookup(conn)
@@ -120,8 +123,8 @@ class GrowthCurveFeature(Feature):
                 continue
 
             conn.execute(
-                text("INSERT INTO growth_curve (description) VALUES (:name)"),
-                {"name": gc_name}
+                text("INSERT INTO growth_curve (description, historic) VALUES (:name, :historic)"),
+                {"name": gc_name, "historic": historic}
             )
             
             gc_id = conn.execute(

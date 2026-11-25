@@ -1,10 +1,10 @@
 from __future__ import annotations
 import logging
-import gcbminputloader
 from gcbminputloader.util.configuration import Configuration
 from gcbminputloader.project.project import Project
 from gcbminputloader.project.project import ProjectType
 from gcbminputloader.project.feature.growthcurvefeature import GrowthCurveFeature
+from gcbminputloader.project.feature.historicgrowthcurvefeature import HistoricGrowthCurveFeature
 from gcbminputloader.project.feature.transitionrulefeature import TransitionRuleFeature
 from gcbminputloader.project.feature.disturbancecategoryfeature import DisturbanceCategoryFeature
 from enum import Enum
@@ -104,6 +104,16 @@ class ProjectFactory:
             logging.debug("Building growth curve feature")
             classifier_mapping = project.create_classifier_mapping(feature_config["classifier_cols"])
             return GrowthCurveFeature(
+                feature_config.resolve(feature_config["path"]), feature_config["interval"],
+                feature_config["aidb_species_col"], feature_config["increment_start_col"],
+                feature_config["increment_end_col"], classifier_mapping, feature_config.get("worksheet"),
+                feature_config.get("header")
+            )
+        
+        if feature_name == "historic_growth_curves":
+            logging.debug("Building historic growth curve feature")
+            classifier_mapping = project.create_classifier_mapping(feature_config["classifier_cols"])
+            return HistoricGrowthCurveFeature(
                 feature_config.resolve(feature_config["path"]), feature_config["interval"],
                 feature_config["aidb_species_col"], feature_config["increment_start_col"],
                 feature_config["increment_end_col"], classifier_mapping, feature_config.get("worksheet"),
