@@ -23,7 +23,13 @@ class Feature:
                 sheet_name=kwargs.get("sheet_name")
             )
         else:
-            data = load_csv(path, header=0 if header else None, low_memory=False)
+            data = load_csv(
+                path,
+                header=0 if header else None,
+                low_memory=False,
+                keep_default_na=False,
+                na_values=[""],
+            )
 
         if not allow_nulls and pd.isna(data).any().agg("max"):
             raise RuntimeError(f"Error: found null values in {path}")
